@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model User{
+  id            String @id @unique @default(cuid())
+  username      String @unique
+  password      String
+  role          Role
+  avatarId      String?
+  avatar        Avatar? @relation(fields: [avatarId],references: [id])
+  spaces        Space[] 
+}
+
+
+model Element{
+  id            String @id @unique @default(cuid())
+  height        Int
+  width         Int
+  static        Boolean
+  imageUrl      String
+  spaceElements SpaceElements[]
+  mapElements   MapElements[]
+}
+
+
+model Space{
+  id              String @id @unique @default(cuid())
+  name            String
+  thumbnail       String?
+  width           Int
+  height          Int
+  creatorId       String
+  creator         User @relation(fields: [creatorId],references: [id])
+  elements        SpaceElements[]
+}
+
+
+model SpaceElements{
+  id            String    @id @unique @default(cuid())
+  x             Int
+  y             Int
+  spaceId       String
+  elementId     String
+  element       Element   @relation(fields: [elementId],references: [id])
+  space         Space     @relation(fields: [spaceId],references: [id])
+}
+
+model Map{
+  id            String   @id @unique @default(cuid())
+  height        Int
+  width         Int
+  name          String
+  thumbnail     String
+  mapElements   MapElements[]
+}
+
+model MapElements{
+  id            String  @id @unique @default(cuid())
+  mapId         String
+  elementId     String
+  x             Int?
+  y             Int?
+  map           Map     @relation(fields: [mapId],references: [id])
+  element       Element @relation(fields: [elementId],references: [id])
+}
+
+
+model Avatar{
+  id            String  @id @unique @default(cuid())
+  name          String?
+  imageUrl      String?
+  users         User[]
+}
+
+enum Role{
+  Admin
+  User
+}
